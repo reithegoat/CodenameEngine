@@ -3,6 +3,11 @@ name: Linux Builds
 on:
   push:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
 
 env:
   HAXE_VERSION: 4.3.7
@@ -11,7 +16,8 @@ env:
 jobs:
   build:
     name: Linux x64 Build
-    permissions: write-all
+    permissions:
+      contents: read
     runs-on: ubuntu-26.04
     steps:
       - name: Pulling the new commit
@@ -53,14 +59,14 @@ jobs:
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine (Executable Only)
+          name: ${{ inputs.release && 'Linux-x64-Executable' || 'Codename Engine (Executable Only)' }}
           path: |
             export/release/linux/bin/CodenameEngine
             export/release/linux/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine
+          name: ${{ inputs.release && 'Linux-x64-Full' || 'Codename Engine' }}
           path: export/release/linux/bin/
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
@@ -92,7 +98,8 @@ jobs:
 
   arm_build:
     name: Linux ARM64 Build
-    permissions: write-all
+    permissions:
+      contents: read
     runs-on: ubuntu-26.04-arm
     steps:
       - name: Pulling the new commit
@@ -135,14 +142,14 @@ jobs:
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64 (Executable Only)
+          name: ${{ inputs.release && 'Linux-ARM64-Executable' || 'Codename Engine-ARM64 (Executable Only)' }}
           path: |
             export/release/linux/bin/CodenameEngine
             export/release/linux/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64
+          name: ${{ inputs.release && 'Linux-ARM64-Full' || 'Codename Engine-ARM64' }}
           path: export/release/linux/bin/
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9

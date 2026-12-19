@@ -1,6 +1,7 @@
 name: Create Release Builds
 
 permissions:
+  actions: write
   contents: write
 
 on:
@@ -18,8 +19,37 @@ on:
         required: false
 
 jobs:
+  build-windows:
+    name: Build Windows artifacts
+    permissions:
+      contents: read
+    uses: ./.github/workflows/windows.yml
+    with:
+      release: true
+
+  build-macos:
+    name: Build macOS artifacts
+    permissions:
+      actions: write
+      contents: read
+    uses: ./.github/workflows/macos.yml
+    with:
+      release: true
+
+  build-linux:
+    name: Build Linux artifacts
+    permissions:
+      contents: read
+    uses: ./.github/workflows/linux.yml
+    with:
+      release: true
+
   collect-release:
     name: Release ${{ github.event.inputs.tag_name }} Builds
+    needs:
+      - build-windows
+      - build-macos
+      - build-linux
     runs-on: ubuntu-latest
 
     steps:
@@ -29,68 +59,52 @@ jobs:
           fetch-depth: 0
 
       - name: Download Windows Full Build
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: windows.yml
-          name: Codename Engine
+          name: Windows-Full
           path: artifacts/windows/full_build
-          allow_forks: false
 
       - name: Download Windows Executable
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: windows.yml
-          name: Codename Engine (Executable Only)
+          name: Windows-Executable
           path: artifacts/windows/executable
-          allow_forks: false
 
       - name: Download Mac OS Universal Full Build
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: macos.yml
-          name: Codename Engine
+          name: Mac-Universal
           path: artifacts/macos/full_build
-          allow_forks: false
 
       - name: Download Mac OS Universal Executable
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: macos.yml
-          name: Codename Engine (Executable Only)
+          name: Mac-Executable
           path: artifacts/macos/executable
-          allow_forks: false
 
       - name: Download Linux x64 Full Build
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: linux.yml
-          name: Codename Engine
+          name: Linux-x64-Full
           path: artifacts/linux/full_build
-          allow_forks: false
 
       - name: Download Linux x64 Executable
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: linux.yml
-          name: Codename Engine (Executable Only)
+          name: Linux-x64-Executable
           path: artifacts/linux/executable
-          allow_forks: false
 
       - name: Download Linux ARM64 Full Build
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: linux.yml
-          name: Codename Engine-ARM64
+          name: Linux-ARM64-Full
           path: artifacts/linux/full_build-arm64
-          allow_forks: false
 
       - name: Download Linux ARM64 Executable
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: linux.yml
-          name: Codename Engine-ARM64 (Executable Only)
+          name: Linux-ARM64-Executable
           path: artifacts/linux/executable-arm64
-          allow_forks: false
 
       - name: Prepare artifacts
         run: |
