@@ -20,7 +20,6 @@ class FunkinGame extends FlxGame {
 		skipNextTickUpdate = true;
 	}
 
-	var __skipNextFullscreenToggle:Bool = false;
 	override function __enterFrame(deltaTime:Float) {
 		// The state that threw must not update again, or it throws on every frame.
 		if (CrashHandler.blocking) {
@@ -49,10 +48,7 @@ class FunkinGame extends FlxGame {
 		if (replaying) return;
 		#end
 
-		// Toggling fullscreen tends to call __enterFrame for resizing, so do a debounce
-		if (__skipNextFullscreenToggle) __skipNextFullscreenToggle = false;
-		else if (funkin.options.PlayerSettings.solo.controls.FULLSCREEN) {
-			__skipNextFullscreenToggle = true;
+		if (funkin.options.PlayerSettings.solo.controls.FULLSCREEN) {
 			FlxG.fullscreen = !FlxG.fullscreen;
 		}
 		#end
