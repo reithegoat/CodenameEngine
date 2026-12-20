@@ -3,6 +3,11 @@ name: Windows Builds
 on:
   push:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
 
 env:
   HAXE_VERSION: 4.3.7
@@ -12,7 +17,8 @@ env:
 jobs:
   build:
     name: Windows Build
-    permissions: write-all
+    permissions:
+      contents: read
     runs-on: windows-2022
     steps:
       - name: Pulling the new commit
@@ -41,14 +47,14 @@ jobs:
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine (Executable Only)
+          name: ${{ inputs.release && 'Windows-Executable' || 'Codename Engine (Executable Only)' }}
           path: |
             export/release/windows/bin/CodenameEngine.exe
             export/release/windows/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine
+          name: ${{ inputs.release && 'Windows-Full' || 'Codename Engine' }}
           path: export/release/windows/bin
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9

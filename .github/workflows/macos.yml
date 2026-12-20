@@ -3,6 +3,11 @@ name: Mac OS Builds
 on:
   push:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
 
 env:
   HAXE_VERSION: 4.3.7
@@ -41,7 +46,7 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-x64
+          name: ${{ inputs.release && 'Mac-x64' || 'Codename Engine-x64' }}
           path: export/release/macos/bin/
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
@@ -73,7 +78,8 @@ jobs:
 
   arm_build:
     name: Mac OS ARM64 Build
-    permissions: write-all
+    permissions:
+      contents: read
     runs-on: macos-26
     steps:
       - name: Pulling the new commit
@@ -102,7 +108,7 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64
+          name: ${{ inputs.release && 'Mac-ARM64' || 'Codename Engine-ARM64' }}
           path: export/release/macos/bin/
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
@@ -134,7 +140,9 @@ jobs:
 
   universal_build:
     name: Mac OS Universal Build
-    permissions: write-all
+    permissions:
+      actions: write
+      contents: read
     runs-on: macos-26
     needs:
       - intel_build
@@ -143,17 +151,17 @@ jobs:
       - name: Download Mac OS x64 Full Build
         uses: actions/download-artifact@v8
         with:
-          name: Codename Engine-x64
+          name: ${{ inputs.release && 'Mac-x64' || 'Codename Engine-x64' }}
           path: intel
       - name: Download Mac OS ARM64 Full Build
         uses: actions/download-artifact@v8
         with:
-          name: Codename Engine-ARM64
+          name: ${{ inputs.release && 'Mac-ARM64' || 'Codename Engine-ARM64' }}
           path: arm
       - name: Removing ARM64 and x64 artifacts
         uses: geekyeggo/delete-artifact@v6
         with:
-          name: Codename Engine-*
+          name: ${{ inputs.release && 'Mac-*' || 'Codename Engine-*' }}
       - name: Creating Universal App Bundle
         shell: bash
         run: |
@@ -170,12 +178,12 @@ jobs:
       - name: Uploading Universal Mac OS bundle (executable)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine (Executable Only)
+          name: ${{ inputs.release && 'Mac-Executable' || 'Codename Engine (Executable Only)' }}
           path: |
             macosUniversal/CodenameEngine.app/Contents/MacOS/CodenameEngine
             macosUniversal/CodenameEngine.app/Contents/MacOS/lime.ndll
       - name: Uploading Universal Mac OS bundle (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine
+          name: ${{ inputs.release && 'Mac-Universal' || 'Codename Engine' }}
           path: CodenameEngine.tar.gz
